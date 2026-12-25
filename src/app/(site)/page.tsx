@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CalendarCheck, Home, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/layout/logo";
 import { isDemo } from "@/lib/env";
 
 const highlights = [
@@ -12,15 +11,7 @@ const highlights = [
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-6 sm:px-8">
-        <Logo />
-        <Button asChild variant="outline" size="sm">
-          <Link href="/connexion">Se connecter</Link>
-        </Button>
-      </header>
-
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-16 sm:px-8">
+    <div className="flex flex-col justify-center py-12 sm:py-16">
         <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
           Pour les professionnelles de la beauté
         </p>
@@ -38,7 +29,7 @@ export default function HomePage() {
           </Button>
           {!isDemo && (
             <Button asChild size="lg" variant="outline">
-              <Link href="/connexion">J&apos;ai déjà un compte</Link>
+              <Link href="/fonctionnalites">Voir les fonctionnalités</Link>
             </Button>
           )}
         </div>
@@ -51,12 +42,6 @@ export default function HomePage() {
               <p className="mt-1 text-sm text-muted-foreground">{text}</p>
             </li>
           ))}
-        </ul>
-      </main>
-
-      <footer className="mx-auto w-full max-w-6xl px-5 py-8 text-xs text-muted-foreground sm:px-8">
-        © {new Date().getFullYear()} Moka Studio
-      </footer>
-    </div>
+        </ul>    </div>
   );
 }

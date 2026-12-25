@@ -735,7 +735,7 @@ begin
     delete from public.travel_estimates where expires_at < v_now - interval '30 days';
     delete from public.geocoded_addresses where created_at < v_now - interval '13 months';
     delete from public.app_incidents where resolved_at < v_now - interval '6 months';
-    delete from public.support_requests where status = 'done' and created_at < v_now - interval '3 years';
+    delete from public.support_requests where status = 'done' and created_at < v_now - interval '12 months';
     return jsonb_build_object('ok', true);
 
   -- Abonnements (événements Stripe Billing de la plateforme Moka).
