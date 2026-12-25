@@ -1,5 +1,52 @@
 # Rapport de tests
 
+## Sprint 7 — Préparation du lancement bêta (25 décembre 2026)
+
+Branche `sprint-7-lancement`. Seuls les tests réellement exécutés sont indiqués comme réussis.
+
+### Audit global préalable (sur `main` après fusion du Sprint 6)
+Base de départ : unitaires 191/191, base 189/189, typage/lint sans erreur, `npm audit` 0 vulnérabilité.
+
+| Fonctionnalité | État | Tests | Problèmes | Priorité |
+|---|---|---|---|---|
+| Inscription / connexion | développée | unitaires + HTTP | SMTP Supabase par défaut : emails seulement à l'équipe, ~30/h | **P0** (configuration) |
+| Paiements Stripe réels | développés | événements simulés | aucun paiement réel testé (pas d'accès à Stripe ici) | **P0** (recette) |
+| Sauvegardes | — | — | plan Supabase gratuit : aucune sauvegarde automatique | **P0** (configuration) |
+| Textes légaux | absents | — | CGU, confidentialité, mentions légales manquantes | **P0** → modèles créés, validation juridique requise |
+| Rappels / emails différés | absents | — | aucun rappel, aucun email de paiement | P1 → **fait** |
+| Abonnements Moka | absents | — | — | P1 → **fait** (bêta gratuite) |
+| Administration, RGPD, suivi des incidents | absents | — | — | P1 → **faits** |
+| Recettes manuelles Sprints 2–6 | non faites | — | — | P1 (vous) |
+| Usage commercial sur Vercel Hobby | — | — | interdit par les conditions Vercel, crons 1/jour | P1 (configuration) |
+| CSP, pages commerciales, accessibilité mobile, modèles d'emails Supabase en français | partiels | — | — | P2 → **faits** sauf modèles Supabase (configuration) |
+| Limiteur de débit en mémoire | en place | unitaires | non partagé entre instances | P2 (après bêta) |
+| Mises à jour majeures (FullCalendar 7, ESLint 10, TypeScript 7) | — | — | — | P3 |
+
+### Exécutions (résultats réels)
+| Suite | Résultat |
+|---|---|
+| Unitaires (`npm test`) | **211/211** (+20 : emails automatiques 5 ; abonnements, webhook, tâches, incidents, contact 15) |
+| Base PostgreSQL (`npm run test:db`) | **213/213** (+24 Sprint 7, dont 2 tests de charge à connexions parallèles réelles) |
+| HTTP, 3 constructions (`npm run test:e2e:all`) | production **79**, sans configuration **39**, démo **81** (+27 / +20 / +28) |
+| Retour arrière | migration Sprint 7 appliquée → script de retour arrière → les 189 tests des Sprints 1–6 passent → migration réappliquée sur une base remplie : OK |
+| Accessibilité (axe-core, WCAG 2 A/AA) | 14 écrans × mobile : **0 violation** après correction (étiquettes du formulaire d'offre, tableau défilant non focalisable) ; aucun débordement horizontal à 375 px |
+| Typage, lint, build, `npm audit` | sans erreur ; 0 vulnérabilité |
+
+### Couverture Sprint 7
+- **File de notifications** : rappels 24 h / 2 h créés une seule fois ; réglage respecté ; rappel ignoré si le rendez-vous est annulé ou déplacé, nouveau rappel programmé ; récapitulatif unique par jour à l'heure choisie ; emails « paiement reçu », « paiement refusé » (une seule fois), « remboursement » ; nouvel essai différé puis échec + incident après 5 tentatives ; envoi bloqué réservé une seule fois ; **6 connexions simultanées sur 60 emails : chacun réservé une seule fois**.
+- **Charge** : 10 créations simultanées sur le même créneau → une seule réussit.
+- **RGPD** : export, anonymisation (refusée si RDV à venir ou autre entreprise ; montants conservés), demande de suppression, journal immuable, purge (jamais les paiements).
+- **Abonnements** : aucun prélèvement réel sans `MOKA_BILLING_LIVE=1` ; offre sans prix Stripe refusée ; pas de second abonnement ; client Stripe créé avec clé d'idempotence ; webhook : signature, secret distinct de celui des acomptes, doublon, événement de compte connecté ignoré, facture impayée, erreur → nouvel essai.
+- **Administration** : non-admin refusé partout ; suspension (page publique coupée) et réactivation ; offre par défaut non désactivable ; aucune donnée cliente renvoyée.
+- **HTTP** : 9 pages publiques, marquage « à faire valider », formulaire de contact, en-têtes de sécurité, tâches planifiées (401), webhook d'abonnement, exports et pages privées protégés.
+
+### Non vérifiable ici (à faire en recette — `docs/BETA_LAUNCH_CHECKLIST.md`)
+- Envoi réel des emails (Resend) et des alertes ; SMTP Supabase.
+- Stripe réel (Connect et Billing) : l'environnement n'a pas accès à api.stripe.com.
+- Exécution réelle de GitHub Actions et des crons Vercel.
+- Parcours complets dans un navigateur connecté à la vraie Supabase (les parcours sont couverts par les tests de base, les tests HTTP et les aperçus d'écrans).
+- Conformité juridique des textes.
+
 ## Sprint 6 — Finances et arrhes Stripe (20 novembre 2026)
 
 ### Audit préalable du Sprint 5 (sur `main` après fusion de la PR #5)

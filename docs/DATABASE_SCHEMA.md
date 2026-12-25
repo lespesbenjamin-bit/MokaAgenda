@@ -157,6 +157,25 @@ Extension : `btree_gist` (schéma `extensions`), pour les contraintes d'exclusio
 
 **Immuabilité** : `payments_guard`, `refunds_guard`, `adjustments_guard` refusent modification et suppression (sauf suppression en cascade d'une entreprise entière, ex. réinitialisation de la démo).
 
+## Sprint 7 — lancement bêta (`20261226000001_sprint7_lancement.sql`)
+
+| Table | Contenu | Accès |
+|---|---|---|
+| `businesses` (complétée) | `suspended_at`, `suspended_reason` ; une entreprise suspendue n'est plus réservable (`private.bookable_business`) | modification par l'admin uniquement (fonction) |
+| `notification_settings` | rappels 24 h (oui) / 2 h (non), emails réservation / paiement, récapitulatif + heure (19 h) | lecture membres ; modification propriétaire |
+| `notifications` (complétée) | statuts `pending`/`sending`/`sent`/`simulated`/`skipped`/`failed`, `payload`, `dedupe_key` unique, `locked_at`, nouveaux types | lecture membres ; les nouveaux types sont écrits par le serveur (opérations signées) et les déclencheurs |
+| `audit_log` | actions sensibles (exports, anonymisation, admin, suspension) : qui, quoi, quand — **immuable** | lecture propriétaire (sa propre entreprise) ; admin via `admin_lists` |
+| `app_incidents` | source, gravité, code, message court, occurrences, dernière alerte, résolution | admin |
+| `data_requests` | demandes de suppression de compte | création par `request_account_deletion`, lecture propriétaire ; admin |
+| `plans` | offres (`beta` « Bêta gratuite » par défaut, prix nul) ; prix Stripe facultatif | lecture des offres actives (connectée), offres publiques via `public_plans` ; écriture admin |
+| `business_subscriptions` | offre, statut (`beta`, `trialing`, `active`, `past_due`, …), identifiants Stripe | lecture propriétaire ; écriture serveur signée / admin |
+| `subscription_invoices` | factures d'abonnement (montant, statut, lien Stripe) | lecture propriétaire |
+| `support_requests` | messages du formulaire de contact (limites : 60/h au total, 5/jour par email) | admin |
+
+**Fonctions** : `public.server_job_op` (`schedule`, `claim`, `complete`, `payment_failed`, `incident`, `purge`, `billing_*`), `public.log_sensitive_action`, `public.export_customer_data`, `public.anonymize_customer`, `public.request_account_deletion`, `public.public_plans`, `public.public_contact`, `public.business_status`, `public.admin_*` (`is_platform_admin`, `overview`, `businesses`, `set_suspension`, `upsert_plan`, `set_business_plan`, `lists`, `close_item`).
+
+**Conservation (purge quotidienne)** : notifications, événements de paiement et adresses géocodées 13 mois ; estimations de trajet 30 jours après expiration ; réservations temporaires abandonnées sans paiement 30 jours, converties 13 mois ; incidents résolus 6 mois ; messages de contact traités 12 mois. Les paiements, remboursements et le registre ne sont **jamais** purgés.
+
 ## Instantanés financiers
 
 `appointment_items` est l'instantané figé (prix, TVA, HT, acompte, coûts directs) : base des analyses du Sprint 6. Un changement de tarif du catalogue ne modifie jamais un rendez-vous existant (testé).

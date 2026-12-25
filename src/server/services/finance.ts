@@ -127,6 +127,7 @@ export async function buildExport(kind: ExportKind, sp: Record<string, string | 
   const d = (iso: string | null) => (iso ? DateTime.fromISO(iso, { zone }).toFormat("dd/MM/yyyy") : "");
   const stamp = `${DateTime.fromJSDate(p.from, { zone }).toISODate()}_${DateTime.fromJSDate(new Date(p.to.getTime() - 1), { zone }).toISODate()}`;
   const b = await base(supabase, ctx.business.id);
+  await supabase.rpc("log_sensitive_action", { p_business: ctx.business.id, p_action: `finance.exported_${kind}`, p_target_type: "export", p_target_id: null });
   const vat = b.settings.vatStatus;
   const ref = (id: string | null) => (id ? id.slice(0, 8).toUpperCase() : "");
   const header = ["Date", "Cliente ou référence", "Prestation", "Montant (€)", "TVA applicable", "Moyen de paiement", "Statut", "Identifiant de transaction"];

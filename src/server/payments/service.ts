@@ -7,6 +7,7 @@ import { readStripeConfig, stripeClient } from "@/server/payments/stripe";
 import { dispatchNotifications, type QueuedNotification } from "@/server/services/public-booking";
 import { sendEmail } from "@/server/notifications/mailer";
 import { formatEuros } from "@/lib/domain/pricing";
+import { jobOp } from "@/server/jobs/runner";
 
 /**
  * Orchestration Stripe Connect (paiement direct sur le compte de la professionnelle).
@@ -283,6 +284,7 @@ const HANDLED = new Set([
   "payout.paid",
   "payout.failed",
   "payout.canceled",
+  "payment_intent.payment_failed",
 ]);
 
 /** Traite un événement vérifié. Renvoie le résultat ; lève une erreur pour que Stripe réessaie. */
@@ -318,6 +320,12 @@ async function route(event: Stripe.Event, account: string): Promise<string> {
     case "account.updated":
       await syncAccount(event.data.object as Stripe.Account, at);
       return "account_synced";
+    case "payment_intent.payment_failed": {
+      const pi = event.data.object as Stripe.PaymentIntent;
+      // Email à la professionnelle (une seule fois par paiement) ; aucune donnée de carte n'est lue.
+      await jobOp("payment_failed", { stripe_account_id: account, payment_intent_id: pi.id, amount_cents: pi.amount, reason: pi.last_payment_error?.decline_code ?? pi.last_payment_error?.code ?? null });
+      return "payment_failed_notified";
+    }
     case "charge.refunded": {
       const charge = event.data.object as Stripe.Charge;
       const refunds = await stripeOrThrow().refunds.list({ charge: charge.id, limit: 100 }, { stripeAccount: account });

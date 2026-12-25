@@ -64,7 +64,7 @@ export function SignUpForm() {
       <div className="flex flex-col gap-1">
         <label className="flex items-start gap-2.5 text-sm">
           <input type="checkbox" name="acceptTerms" defaultChecked={state.values?.acceptTerms === "on"} className="mt-0.5 size-4 accent-[var(--primary)]" required />
-          <span>J&apos;accepte les conditions d&apos;utilisation et la politique de confidentialité de Moka Réservation.</span>
+          <span>J&apos;accepte les <a href="/cgu" target="_blank" className="text-primary underline">conditions d&apos;utilisation</a> et la <a href="/confidentialite" target="_blank" className="text-primary underline">politique de confidentialité</a> de Moka Réservation.</span>
         </label>
         {fe.acceptTerms && <p className="text-xs font-medium text-destructive">{fe.acceptTerms}</p>}
       </div>

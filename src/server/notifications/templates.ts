@@ -92,7 +92,7 @@ function rows(b: EmailBooking, { forPro }: { forPro: boolean }): [string, string
   return out;
 }
 
-function layout(title: string, intro: string, table: [string, string][], extra: { html: string; text: string }, b: EmailBooking): RenderedEmail & { subject: string } {
+export function layout(title: string, intro: string, table: [string, string][], extra: { html: string; text: string }, b: EmailBooking): RenderedEmail & { subject: string } {
   const htmlRows = table
     .map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#71717a;vertical-align:top;white-space:nowrap">${escapeHtml(k)}</td><td style="padding:6px 0;color:#18181b">${escapeHtml(v)}</td></tr>`)
     .join("");
@@ -124,18 +124,18 @@ ${contact ? `<tr><td style="padding-top:22px;font-size:13px;color:#71717a">Conta
   return { subject: "", html, text };
 }
 
-function button(label: string, url: string): { html: string; text: string } {
+export function button(label: string, url: string): { html: string; text: string } {
   return {
     html: `<tr><td style="padding-top:22px"><a href="${escapeHtml(url)}" style="display:inline-block;background:${BRAND};color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:999px">${escapeHtml(label)}</a></td></tr>`,
     text: `${label} : ${url}`,
   };
 }
 
-function paragraph(text: string): { html: string; text: string } {
+export function paragraph(text: string): { html: string; text: string } {
   return { html: `<tr><td style="padding-top:18px;font-size:13px;line-height:1.5;color:#52525b;white-space:pre-line">${escapeHtml(text)}</td></tr>`, text };
 }
 
-function join(...parts: ({ html: string; text: string } | null)[]): { html: string; text: string } {
+export function join(...parts: ({ html: string; text: string } | null)[]): { html: string; text: string } {
   const p = parts.filter((x): x is { html: string; text: string } => x !== null);
   return { html: p.map((x) => x.html).join(""), text: p.map((x) => x.text).join("\n\n") };
 }

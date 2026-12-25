@@ -1,0 +1,24 @@
+# Tâches planifiées Moka Réservation (rappels, emails automatiques).
+# Appelle l'application toutes les 15 minutes. Secrets du dépôt à créer :
+#   MOKA_SITE_URL (ex. https://moka-agenda.vercel.app) et CRON_SECRET (identique à Vercel).
+# Sans ces secrets, le travail s'arrête proprement sans rien faire.
+name: Tâches planifiées
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  notifications:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Envoyer les notifications dues
+        env:
+          SITE: ${{ secrets.MOKA_SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$SITE" ] || [ -z "$CRON_SECRET" ]; then echo "Secrets absents : rien à faire."; exit 0; fi
+          PURGE=""
+          if [ "$(date -u +%H%M)" -lt "0015" ]; then PURGE="?purge=1"; fi
+          curl --fail-with-body -sS -m 120 -H "Authorization: Bearer $CRON_SECRET" "$SITE/api/cron/jobs$PURGE"

@@ -435,6 +435,9 @@ export function BookingWizard({
             />
             {errors.accept_terms && <FieldError>{errors.accept_terms}</FieldError>}
           </div>
+          <p className="text-xs text-muted-foreground">
+            Vos coordonnées servent uniquement à gérer ce rendez-vous et vous envoyer confirmation et rappel. Elles sont conservées par votre professionnelle, avec l&apos;outil Moka Réservation. Vos droits : <a href="/confidentialite" target="_blank" className="underline">politique de confidentialité</a>.
+          </p>
           <Button type="button" size="lg" onClick={() => validateContact() && setStep(4)}>
             Continuer
           </Button>

@@ -9,6 +9,7 @@ export const PRIVATE_PREFIXES = [
   "/boutique",
   "/parametres",
   "/onboarding",
+  "/admin",
 ] as const;
 
 /** Pages d'authentification : inutiles une fois connectée. */

@@ -59,3 +59,11 @@ export function decryptToken(value: string | null | undefined, secret: string): 
     return null;
   }
 }
+
+/** Tâches serveur signées (notifications, incidents, abonnements) : job|v1|<op>|<ts>|<payload>. */
+export type JobOp = "schedule" | "claim" | "complete" | "payment_failed" | "incident" | "purge" | "billing_customer" | "billing_subscription" | "billing_invoice" | "billing_target";
+
+export function signedJobOp(op: JobOp, payload: Record<string, unknown>, secret: string, ts = Math.floor(Date.now() / 1000)) {
+  const text = JSON.stringify(payload);
+  return { p_op: op, p_payload: text, p_ts: ts, p_signature: sign(["job", "v1", op, String(ts), text].join("|"), secret) };
+}

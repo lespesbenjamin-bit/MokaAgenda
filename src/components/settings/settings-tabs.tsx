@@ -7,6 +7,9 @@ const TABS = [
   { href: "/parametres/zones", label: "Zones" },
   { href: "/parametres/paiements", label: "Paiement en ligne" },
   { href: "/parametres/finances", label: "Finances" },
+  { href: "/parametres/notifications", label: "Notifications" },
+  { href: "/parametres/abonnement", label: "Abonnement" },
+  { href: "/parametres/compte", label: "Compte et données" },
 ];
 
 export function SettingsTabs({ active }: { active: string }) {

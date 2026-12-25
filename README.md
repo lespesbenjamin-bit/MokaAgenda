@@ -25,3 +25,4 @@ Les variables d'environnement sont documentées dans [`.env.example`](./.env.exa
 
 - [`PROJECT_CONTEXT.md`](./PROJECT_CONTEXT.md) — état du projet, à fournir pour reprendre le travail
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/DATABASE_SCHEMA.md`](./docs/DATABASE_SCHEMA.md) · [`docs/TEST_REPORT.md`](./docs/TEST_REPORT.md) · [`docs/ROADMAP.md`](./docs/ROADMAP.md)
+- Lancement : [`docs/BETA_LAUNCH_CHECKLIST.md`](./docs/BETA_LAUNCH_CHECKLIST.md) · [`docs/DEPLOYMENT_GUIDE.md`](./docs/DEPLOYMENT_GUIDE.md) · [`docs/ADMIN_GUIDE.md`](./docs/ADMIN_GUIDE.md) · [`docs/USER_GUIDE.md`](./docs/USER_GUIDE.md) · [`docs/SECURITY_AUDIT.md`](./docs/SECURITY_AUDIT.md)

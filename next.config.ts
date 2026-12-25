@@ -5,7 +5,36 @@ import type { NextConfig } from "next";
  * application authentifiée où presque chaque écran dépend de la session.
  * Le modèle de rendu dynamique classique est plus simple et plus sûr ici.
  */
+const supabaseOrigin = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").origin;
+  } catch {
+    return "";
+  }
+})();
+
+/**
+ * Politique de sécurité du contenu (Sprint 7) : uniquement le site lui-même,
+ * Supabase (données, images), l'IGN (cartes) et Stripe (pages de paiement,
+ * ouvertes par redirection). Aucun script tiers.
+ */
+const csp = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: https://data.geopf.fr${supabaseOrigin ? ` ${supabaseOrigin}` : ""}`,
+  "font-src 'self' data:",
+  `connect-src 'self' https://data.geopf.fr${supabaseOrigin ? ` ${supabaseOrigin} ${supabaseOrigin.replace("https://", "wss://")}` : ""}`,
+  "form-action 'self' https://checkout.stripe.com https://connect.stripe.com https://billing.stripe.com https://dashboard.stripe.com",
+  "frame-src 'none'",
+].join("; ");
+
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

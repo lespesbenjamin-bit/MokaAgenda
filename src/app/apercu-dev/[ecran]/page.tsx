@@ -26,6 +26,9 @@ import { BookingSettingsForm } from "@/components/settings/booking-settings-form
 import { ShareLink } from "@/components/booking/share-link";
 import { TravelSettingsForm, VehicleForm, LocationGeocoder, AreaForm } from "@/components/travel/travel-forms";
 import { demoFixtures } from "@/server/demo/fixtures";
+import { AccountDeletionForm, NotificationSettingsForm } from "@/components/account/account-forms";
+import { PlanForm } from "@/components/admin/admin-forms";
+import { SettingsTabs } from "@/components/settings/settings-tabs";
 import type { PublicPage, PublicService } from "@/lib/domain/public-booking";
 import type { DaySlots, PublicBooking, PublicPageView } from "@/server/services/public-booking";
 
@@ -390,6 +393,28 @@ export default async function PreviewPage({ params }: { params: Promise<{ ecran:
     categories: Object.fromEntries((rows.services as Record<string, unknown>[]).map((sv) => [sv.id as string, cats.find((c) => c.id === sv.category_id)?.name ?? "Sans catégorie"])),
   };
   screens["finances-tableau-de-bord"] = <FinanceDashboardView sel={{ key: "month", from: "", to: "" }} label="mois en cours (démo)" summary={summarize(finInput)} series={revenueSeries(finInput)} />;
+  screens["parametres-notifications"] = (
+    <>
+      <PageHeader title="Paramètres" description="Les emails envoyés automatiquement à vos clientes et à vous." />
+      <SettingsTabs active="/parametres/notifications" />
+      <div className="max-w-xl rounded-2xl border border-border bg-card p-5">
+        <NotificationSettingsForm s={{ customer_reminder_24h: true, customer_reminder_2h: false, pro_booking_emails: true, pro_payment_emails: true, pro_daily_digest: true, pro_digest_hour: 19 }} />
+      </div>
+    </>
+  );
+  screens["parametres-compte"] = (
+    <>
+      <PageHeader title="Paramètres" description="Vos données et votre compte." />
+      <SettingsTabs active="/parametres/compte" />
+      <div className="max-w-xl rounded-2xl border border-border bg-card p-5"><AccountDeletionForm /></div>
+    </>
+  );
+  screens["admin-offre"] = (
+    <>
+      <PageHeader title="Offres" description="Aperçu du formulaire d'offre (espace administrateur)." />
+      <PlanForm plan={{ id: "beta", name: "Bêta gratuite", description: "Accès complet pendant la bêta.", price_cents: null, billing_interval: "month", trial_days: 0, stripe_price_id: null, features: ["Agenda et réservation en ligne", "Acomptes Stripe"], is_public: true, is_active: true, is_default: true, position: 0 }} />
+    </>
+  );
   screens["parametres-finances"] = (
     <>
       <PageHeader title="Paramètres" description="Votre régime, la TVA, vos cotisations estimées et vos charges fixes." />
