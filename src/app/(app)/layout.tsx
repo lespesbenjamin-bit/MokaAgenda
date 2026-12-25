@@ -11,6 +11,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const ctx = await requireBusinessContext();
   const { data: status } = await (await createSupabaseServerClient()).rpc("business_status", { p_business: ctx.business.id });
   const st = status as { suspended_at: string | null; suspended_reason: string | null; subscription_status: string } | null;
+  return (
     <AppShell
       identity={{
         name: ctx.business.name,
