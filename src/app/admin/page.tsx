@@ -67,7 +67,7 @@ export default async function AdminPage() {
 
       <section className="rounded-2xl border border-border bg-card p-5">
         <h2 className="mb-3 font-semibold">Entreprises inscrites ({businesses.length})</h2>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Entreprises inscrites">
           <table className="w-full min-w-[60rem] text-sm">
             <thead className="text-left text-xs text-muted-foreground"><tr>{["Entreprise", "Propriétaire", "Inscrite", "Abonnement", "RDV (30 j / total)", "Clientes", "Stripe", "Emails en échec", ""].map((h) => <th key={h} className="px-2 py-2 font-medium">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-border">

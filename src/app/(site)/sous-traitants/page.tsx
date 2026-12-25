@@ -20,7 +20,7 @@ export default function SubprocessorsPage() {
       <Prose>
         <p>Liste des prestataires qui interviennent dans le fonctionnement de Moka Réservation. Toute modification sera annoncée aux professionnelles.</p>
       </Prose>
-      <div className="mt-6 max-w-4xl overflow-x-auto">
+      <div className="mt-6 max-w-4xl overflow-x-auto" tabIndex={0} role="region" aria-label="Liste des sous-traitants">
         <table className="w-full min-w-[36rem] text-sm">
           <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-2 pr-4 font-medium">Prestataire</th><th className="py-2 pr-4 font-medium">Usage</th><th className="py-2 font-medium">Localisation</th></tr></thead>
           <tbody className="divide-y divide-border">{ROWS.map(([n, u, l]) => <tr key={n}><td className="py-2 pr-4 font-semibold">{n}</td><td className="py-2 pr-4">{u}</td><td className="py-2">{l}</td></tr>)}</tbody>
