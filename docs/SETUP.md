@@ -67,7 +67,7 @@ La tâche planifiée existe aussi sur le projet de production, où la route rép
 
 ## Variables d'environnement
 
-Les Sprints 2 et 3 n'ajoutent **aucune** variable en production. Le Sprint 4 ajoute deux variables **facultatives** pour les emails : `RESEND_API_KEY` et `EMAIL_FROM` (voir §5). Sans elles, la réservation fonctionne mais aucun email n'est envoyé. `MOKA_UI_PREVIEW=1` sert uniquement en local pour l'aperçu des écrans ; ne jamais la définir sur Vercel.
+Les Sprints 2 et 3 n'ajoutent **aucune** variable en production. Variables du Sprint 7 : voir §8. Le Sprint 4 ajoute deux variables **facultatives** pour les emails : `RESEND_API_KEY` et `EMAIL_FROM` (voir §5). Sans elles, la réservation fonctionne mais aucun email n'est envoyé. `MOKA_UI_PREVIEW=1` sert uniquement en local pour l'aperçu des écrans ; ne jamais la définir sur Vercel.
 
 ## 4. Recette manuelle (à faire une fois configuré)
 
@@ -109,6 +109,19 @@ Les Sprints 2 et 3 n'ajoutent **aucune** variable en production. Le Sprint 4 ajo
 - [ ] Page publique en navigation privée : prestation à domicile → adresse → frais et total affichés → seuls des créneaux compatibles ; adresse dans la zone exclue → refus clair
 - [ ] Mes tournées : carte, ordre, km et coût ; « Optimiser ma tournée » → proposition, rien ne change tant qu'on n'a pas validé
 - [ ] Désactiver les déplacements → l'agenda accepte de nouveau deux RDV rapprochés (comportement d'avant)
+
+### Sprint 7 — lancement bêta
+- [ ] `/admin` avec votre compte (après l'ajout dans `platform_admins`) : indicateurs, liste des entreprises ; un second compte non admin obtient « page introuvable »
+- [ ] Paramètres → Notifications : cocher « Rappel 2 h avant », heure du récapitulatif = heure actuelle + 1 ; Enregistrer
+- [ ] Créer un rendez-vous demain avec votre propre email comme cliente → le lendemain à l'heure choisie : récapitulatif reçu ; rappel « veille » reçu environ 24 h avant
+- [ ] Déplacer ce rendez-vous → l'ancien rappel apparaît « non envoyé » dans l'historique, un nouveau est programmé
+- [ ] (Stripe test) Payer des arrhes → email « paiement reçu » ; carte `4000 0000 0000 9995` → email « paiement refusé »
+- [ ] Fiche cliente → Finances → Données personnelles : « Exporter ses données », puis « Supprimer ses données personnelles » d'une cliente de test sans rendez-vous à venir → nom remplacé, montants inchangés dans Finances
+- [ ] Paramètres → Compte et données : « Télécharger l'export complet » (fichier JSON) ; demande de suppression → visible dans `/admin`
+- [ ] `/admin` : suspendre une entreprise de test avec un motif → sa page `/reserver/...` devient indisponible, bandeau dans son espace ; réactiver
+- [ ] Page Contact (navigation privée) → message visible dans `/admin`, « Marquer comme traité »
+- [ ] GitHub → Actions → « Tâches planifiées » : exécutions vertes toutes les 15 min
+- [ ] Alertes : l'envoi est vérifié par les tests automatiques (faux service d'email) ; la première alerte réelle confirmera la configuration — ne pas provoquer de panne volontaire en production
 
 ### Sprint 6 — finances et arrhes
 - [ ] Paramètres → Finances : régime, statut TVA, taux de cotisations (le vôtre), une charge fixe (loyer) ; Enregistrer
@@ -190,3 +203,17 @@ Modèle : **paiement direct** sur le compte Stripe de chaque professionnelle (St
 Garde-fous : une clé `sk_live_` est **refusée** hors production (démo, poste local). La démo n'utilise que des clés de test. Passer en réel = remplacer les deux valeurs par les clés **live** et créer le webhook en mode live — à faire seulement après validation de la recette et relecture juridique des conditions (arrhes / acompte).
 
 Variables : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `CRON_SECRET` (serveur uniquement, jamais `NEXT_PUBLIC_`). La signature des opérations de paiement réutilise `TRAVEL_SIGNING_SECRET` (§6).
+
+**Sprint 7** : ajouter l'événement `payment_intent.payment_failed` au webhook Connect ci-dessus (alerte « paiement refusé » à la professionnelle).
+
+## 8. Sprint 7 — tâches planifiées, abonnements, alertes, administration
+
+Tout est détaillé pas à pas dans `docs/DEPLOYMENT_GUIDE.md` et `docs/BETA_LAUNCH_CHECKLIST.md`. Nouvelles variables (serveur uniquement) :
+
+| Variable | Rôle | Obligatoire |
+|---|---|---|
+| `ALERT_EMAIL` | adresse qui reçoit les alertes d'incident critique (1 par heure au plus et par incident) | recommandé |
+| `STRIPE_BILLING_WEBHOOK_SECRET` | secret du **second** webhook Stripe (abonnements Moka, compte plateforme) | seulement pour les abonnements |
+| `MOKA_BILLING_LIVE` | `1` autorise les prélèvements réels d'abonnement avec une clé live ; **ne pas définir** avant validation commerciale | non |
+
+Secrets GitHub (Settings → Secrets and variables → Actions) pour la tâche toutes les 15 min : `MOKA_SITE_URL` (`https://moka-agenda.vercel.app`) et `CRON_SECRET` (même valeur que sur Vercel).

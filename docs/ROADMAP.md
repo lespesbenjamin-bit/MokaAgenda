@@ -77,6 +77,19 @@
 - [ ] Exécuter la migration, configurer Stripe (test), premier paiement test réel, recette
 - Plus tard : migration vers l'API Accounts v2 de Stripe (recommandée par Stripe ; v1 + propriétés de contrôleur utilisée ici, toujours supportée), composants Stripe intégrés (bannière de notifications), paiement du solde en ligne
 
-## Sprint 7 (non commencé, attend validation)
+## Sprint 7 — Préparation du lancement bêta (développé, en attente de SQL + configuration + recette)
 
-- Abonnements Moka (Solo / Complet), rappels automatiques par email (colonne `scheduled_for` prête), boutique — selon le brief du Sprint 7
+- [x] Audit global (tableau P0–P3 dans `docs/TEST_REPORT.md`)
+- [x] File de notifications : rappels 24 h / 2 h, récapitulatif du lendemain, paiement reçu/refusé, remboursement ; doublons impossibles, 5 essais, incident en cas d'échec ; Paramètres → Notifications
+- [x] Tâches planifiées (`/api/cron/jobs`) : GitHub Actions toutes les 15 min + cron Vercel quotidien
+- [x] RGPD : export/anonymisation cliente, export du compte, demande de suppression, purge, journal d'audit
+- [x] Abonnements Moka (Stripe Billing, webhook séparé, offre « Bêta gratuite », aucun prix ni prélèvement réel)
+- [x] Espace administrateur (agrégats seulement, actions journalisées), suspension
+- [x] Suivi des incidents + alerte email ; CSP/HSTS ; accessibilité (axe sans violation sur les pages contrôlées)
+- [x] Pages commerciales et légales (textes juridiques à valider)
+- [ ] Exécuter la migration, configurer (voir `docs/BETA_LAUNCH_CHECKLIST.md`), recettes réelles
+- Hors périmètre (refusé dans ce sprint) : marketplace, boutique, SMS payants, tarifs définitifs
+
+## Après la bêta
+
+- SMS (fournisseur et coût à valider), Stripe Accounts v2, limiteur de débit partagé (aujourd'hui en mémoire par instance), mises à jour majeures (FullCalendar 7, ESLint 10, TypeScript 7), tests de navigateur sur la vraie Supabase

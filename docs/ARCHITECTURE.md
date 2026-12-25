@@ -138,6 +138,27 @@ PostgreSQL : travel_estimates (seuls les trajets signés), déclencheur appointm
 
 **Limites connues.** Les données d'une période sont chargées en mémoire (pagination de 1 000 lignes) : adapté à une activité individuelle, à revoir au-delà de quelques dizaines de milliers de rendez-vous. Le statut des comptes s'appuie sur `charges_enabled` (API v1) ; Stripe recommande désormais l'API Accounts v2 (migration prévue). Le traitement fiscal des arrhes conservées est une hypothèse affichée.
 
+## Sprint 7 — lancement bêta
+
+**File de notifications.** Les emails *immédiats* (confirmation, annulation, modification) restent envoyés par l'action qui les déclenche (Sprint 4). Les emails *différés ou issus d'un événement* passent par `public.notifications` :
+`schedule` (crée rappels 24 h / 2 h et récapitulatif du lendemain, clés `dedupe_key` uniques) → `claim` (`for update skip locked`, statut `sending`, verrou de 15 min) → envoi (Resend, ou simulé en démo) → `complete` (`sent` / `simulated` / `skipped` ; sinon nouvel essai après 5·2^n min ; `failed` + incident après 5 essais). Un rappel dont le rendez-vous a été annulé ou déplacé est ignoré au moment de l'envoi. Les déclencheurs de base mettent en file « paiement reçu » (insertion d'un paiement en ligne) et « remboursement effectué ». Les heures sont calculées dans le fuseau de l'entreprise.
+
+**Tâches planifiées.** `GET/POST /api/cron/jobs` (en-tête `Authorization: Bearer CRON_SECRET`, comparaison à temps constant) appelle `runNotificationJobs` ; `?purge=1` applique les durées de conservation. Appelée toutes les 15 min par GitHub Actions (`.github/workflows/taches-planifiees.yml`) et une fois par jour par Vercel Cron (plan Hobby : 1 exécution/jour maximum ; Vercel Pro permettrait de tout passer sur Vercel).
+
+**Opérations serveur signées `job|v1|…`.** Même principe que `pay|v1|…` (Sprint 6) : HMAC-SHA256 avec `TRAVEL_SIGNING_SECRET`, fraîcheur 300 s, fonction `public.server_job_op`. Aucune clé `service_role` n'est utilisée.
+
+**Abonnements Moka.** Stripe Billing sur le compte **plateforme**, webhook distinct `/api/stripe/billing-webhook` (secret `STRIPE_BILLING_WEBHOOK_SECRET`), tables distinctes (`plans`, `business_subscriptions`, `subscription_invoices`). Les événements d'un compte connecté sont ignorés par ce webhook. `billingStatus()` désactive tout si Stripe n'est pas configuré ou si la clé est live sans `MOKA_BILLING_LIVE=1`.
+
+**Administration.** `/admin` (404 pour un non-admin, vérification en base `private.is_platform_admin()` à chaque fonction). Fonctions `admin_*` : agrégats et listes techniques uniquement (aucune fiche cliente) ; chaque action est écrite dans `audit_log` (immuable).
+
+**Incidents.** `reportIncident()` → `app_incidents` (regroupés par source + code tant que non résolus), alerte email à `ALERT_EMAIL` pour un incident critique, au plus une par heure ; ne lève jamais d'exception. Sources : webhooks Stripe, réconciliation, tâches planifiées, échecs d'email définitifs, paiements refusés, formulaire de contact.
+
+**RGPD.** `export_customer_data` / `anonymize_customer` (propriétaire uniquement, refus si rendez-vous à venir, montants conservés, journalisé), `/api/compte/export` (toutes les tables lisibles par la propriétaire via RLS), `request_account_deletion` (traitée par l'équipe Moka sous 30 jours), purge quotidienne.
+
+**En-têtes de sécurité** (`next.config.ts`) : CSP stricte (`default-src 'self'`, Stripe autorisé seulement en `form-action`, `frame-ancestors 'none'`, `object-src 'none'`), HSTS, plus les en-têtes des sprints précédents. Limite connue : `script-src 'unsafe-inline'` (scripts en ligne de Next.js) ; un nonce par requête serait plus strict.
+
+**Pages publiques** dans le groupe `src/app/(site)` avec en-tête et pied de page communs ; la page Tarifs lit `public_plans()` (rien n'est codé en dur).
+
 ## Choix techniques
 
 - Next.js 16 **sans Cache Components** (application authentifiée, rendu dynamique plus simple et sans risque de cache croisé entre entreprises).

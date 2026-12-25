@@ -10,9 +10,9 @@ const QA: [string, React.ReactNode][] = [
   ["Comment sont calculés les temps de trajet ?", "Avec le service d'itinéraire de l'IGN (Géoplateforme). Si l'adresse est introuvable ou le service indisponible, Moka l'indique clairement et ne propose pas de créneau basé sur une estimation inventée."],
   ["Où va l'argent des acomptes ?", "Directement sur votre propre compte Stripe. Moka ne touche jamais l'argent de vos clientes et ne voit jamais leurs numéros de carte."],
   ["Mes clientes reçoivent-elles des rappels ?", "Oui, par email la veille du rendez-vous, et 2 h avant si vous activez cette option dans Paramètres → Notifications. Les SMS ne sont pas encore proposés."],
-  ["Puis-je récupérer mes données ?", "Oui, à tout moment : Paramètres → Compte et données → Télécharger. Les exports comptables CSV sont dans Finances."],
-  ["Une cliente me demande de supprimer ses données, je fais comment ?", "Ouvrez sa fiche → onglet Finances → Données personnelles. Vous pouvez exporter ses données puis l'anonymiser : son nom et ses coordonnées disparaissent, vos montants comptables restent justes."],
-  ["Comment supprimer mon compte ?", "Paramètres → Compte et données → Demander la suppression. Téléchargez vos données avant : l'équipe Moka traite la demande sous 30 jours et vous confirme la suppression."],
+  ["Puis-je récupérer mes données ?", "Oui, à tout moment : Paramètres → Compte et données → « Télécharger l'export complet ». Les exports comptables CSV sont dans Finances."],
+  ["Une cliente me demande de supprimer ses données, je fais comment ?", "Ouvrez sa fiche → onglet Finances → Données personnelles (RGPD). Vous pouvez exporter ses données puis les supprimer : son nom et ses coordonnées disparaissent, vos montants comptables restent justes."],
+  ["Comment supprimer mon compte ?", "Paramètres → Compte et données → « Envoyer la demande ». Téléchargez vos données avant : l'équipe Moka traite la demande sous 30 jours et vous confirme la suppression."],
   ["Mes données sont-elles visibles par l'équipe Moka ?", "Non. L'espace d'administration ne montre que des chiffres agrégés (nombre de rendez-vous, état technique), jamais les fiches de vos clientes. Chaque action d'administration est journalisée."],
 ];
 

@@ -54,7 +54,13 @@ Blanc `#FFFFFF`, surface `#FAFAFA`, orange vif `#FF6B2C` (accents), orange fort 
 | **Arrhes en ligne Stripe** (Connect, paiement direct sur le compte de la pro, réservation temporaire 35 min, confirmation uniquement par webhook signé, remboursement automatique si créneau perdu) | ✅ Sprint 6 — testé avec événements Stripe simulés ; **aucun appel réel à Stripe vérifié** (compte Stripe à créer) |
 | Règlements sur la fiche RDV (espèces, carte, virement, chèque), validation explicite, remboursements, écritures d'ajustement, registre immuable | ✅ Sprint 6 |
 | Fiche cliente → Finances (RDV terminés, CA, panier, dernière visite, fréquence, marge estimée) | ✅ Sprint 6 |
-| Boutique, abonnements Moka, rappels automatiques | non commencés |
+| **Emails automatiques** (rappel 24 h / 2 h facultatif, récapitulatif du lendemain, paiement reçu/refusé, remboursement) via une file en base (doublons impossibles, 5 essais, incident si échec), Paramètres → Notifications | ✅ Sprint 7 — testé PostgreSQL + unitaires — **tâches planifiées à brancher (secrets GitHub ou Vercel Pro)** |
+| **RGPD** : export et anonymisation d'une cliente, export complet du compte, demande de suppression, journal des actions sensibles, durées de conservation appliquées par la purge quotidienne | ✅ Sprint 7 |
+| **Abonnements Moka** (Stripe Billing sur le compte plateforme, séparé des acomptes) : offre par défaut « Bêta gratuite », aucun prix fixé, aucun prélèvement réel sans `MOKA_BILLING_LIVE=1` | ✅ Sprint 7 — testé avec faux client Stripe |
+| **Espace administrateur** `/admin` (équipe Moka seulement) : indicateurs agrégés, entreprises, suspension motivée, offres, incidents, support, demandes RGPD, journal — aucun accès aux fiches clientes | ✅ Sprint 7 — **ajouter votre compte dans `platform_admins`** |
+| **Suivi des incidents** + alerte email (`ALERT_EMAIL`), en-têtes de sécurité (CSP, HSTS) | ✅ Sprint 7 |
+| **Pages publiques** : fonctionnalités, tarifs (depuis la base), guide, FAQ, contact, CGU / confidentialité / mentions légales / sous-traitants (**modèles à faire valider par un juriste**) | ✅ Sprint 7 |
+| Boutique, marketplace, SMS | non commencés (hors périmètre Sprint 7) |
 
 Branche `sprint-1-5-fiabilisation` fusionnée dans `main` (PR #1) et déployée sur https://moka-agenda.vercel.app.
 
@@ -78,6 +84,7 @@ Branche `sprint-1-5-fiabilisation` fusionnée dans `main` (PR #1) et déployée 
 - [ ] Modèles d'emails personnalisés (reportés volontairement ; en attendant, ouvrir le lien de confirmation dans le même navigateur)
 - [ ] SMTP personnalisé avant ouverture aux clientes
 - [ ] Projets Supabase + Vercel de démonstration
+- [ ] **Sprint 7** : suivre `docs/BETA_LAUNCH_CHECKLIST.md` (migration, compte admin, secrets, SMTP, sauvegardes, recettes, validation juridique)
 
 ## Où trouver quoi
 
