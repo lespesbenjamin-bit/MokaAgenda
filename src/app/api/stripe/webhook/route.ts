@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { handleEvent, PaymentError, verifyWebhook } from "@/server/payments/service";
+import { reportIncident } from "@/server/monitoring/incidents";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
     const outcome = await handleEvent(event);
     return NextResponse.json({ received: true, outcome });
   } catch (e) {
-    console.error("[stripe] webhook", { type: event.type, code: e instanceof PaymentError ? e.code : "ERROR" });
+    await reportIncident({ source: "webhook", severity: "warning", code: `STRIPE_${e instanceof PaymentError ? e.code : "ERROR"}`, message: `Événement ${event.type} à reprendre (Stripe réessaiera)` });
     return NextResponse.json({ error: "Traitement à reprendre" }, { status: 500 });
   }
 }
