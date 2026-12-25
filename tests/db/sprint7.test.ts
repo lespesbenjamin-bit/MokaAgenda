@@ -192,6 +192,7 @@ describe("RGPD", () => {
     expect((await one("select coalesce(sum(amount_cents), 0)::int as s from public.payments where customer_id = $1", [custA])).s).toBe(paidBefore);
     expect((await one("select count(*)::int as n from public.notifications where recipient = 'lea@exemple.fr'")).n).toBe(0);
     await expect(pro(ownerB, () => db.query("select public.anonymize_customer($1, 'Autre entreprise')", [custA]))).rejects.toThrow("MOKA_NOT_FOUND");
+    await expect(pro(ownerA, () => db.query("select public.anonymize_customer($1, 'Autre entreprise')", [custB]))).rejects.toThrow("MOKA_NOT_FOUND");
     expect((await as(db, ownerA, () => one("select details->>'reason' as r from public.audit_log where action = 'customer.anonymized'"))).r).toBe("Demande de la cliente");
     await expect(db.query("delete from public.audit_log where business_id = $1", [bizA])).rejects.toThrow("MOKA_LEDGER_IMMUTABLE");
   });

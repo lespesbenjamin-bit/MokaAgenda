@@ -15,6 +15,7 @@ import { displayName, initials } from "@/lib/domain/customers";
 import { cn } from "@/lib/utils";
 import { formatEuros } from "@/lib/domain/pricing";
 import { loadCustomerFinance } from "@/server/services/finance";
+import { AnonymizeCustomerForm, DownloadLink } from "@/components/account/account-forms";
 
 export const metadata: Metadata = { title: "Fiche cliente" };
 
@@ -177,6 +178,14 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
                     <p className="mt-1 font-display text-xl font-bold">{value}</p>
                   </div>
                 ))}
+              </div>
+              <div className="rounded-2xl border border-border bg-card p-5">
+                <h2 className="font-semibold">Données personnelles (RGPD)</h2>
+                <p className="mb-3 text-sm text-muted-foreground">Sur demande de la cliente : lui transmettre ses données, ou les supprimer définitivement.</p>
+                <div className="flex flex-col gap-4">
+                  <DownloadLink href={`/api/clientes/${id}/export`}>Exporter ses données</DownloadLink>
+                  <AnonymizeCustomerForm id={id} />
+                </div>
               </div>
               <p className="text-xs text-muted-foreground">
                 Calculé uniquement sur les rendez-vous terminés (prix figés à la réservation) ; les arrhes payées ne comptent pas comme une prestation supplémentaire. {fin.upcomingCount > 0 ? `${fin.upcomingCount} rendez-vous à venir non comptés. ` : ""}Marge = CA HT − consommables, produits, coûts directs et coût des trajets (estimé).
