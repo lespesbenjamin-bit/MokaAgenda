@@ -144,6 +144,8 @@ describe("file de notifications", () => {
 
   it("récapitulatif du lendemain : un seul par jour, à partir de l'heure choisie", async () => {
     const tomorrowNoon = (await one<{ d: Date }>("select (((now() at time zone 'Europe/Paris')::date + 1) + time '12:00') at time zone 'Europe/Paris' as d")).d;
+    // Libère le créneau (les tests précédents créent des RDV relatifs à l'heure courante).
+    await db.query("update public.appointments set status = 'cancelled', cancelled_at = now() where business_id = $1 and tstzrange(starts_at, ends_at) && tstzrange($2::timestamptz - interval '3 hours', $2::timestamptz + interval '3 hours') and status <> 'cancelled'", [bizA, tomorrowNoon]);
     await appointment(tomorrowNoon);
     const parisHour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
     await db.query("update public.notification_settings set pro_digest_hour = $2 where business_id = $1", [bizA, Math.max(6, Math.min(22, parisHour))]);
@@ -300,3 +302,40 @@ describe("contact, incidents, conservation", () => {
   });
 });
 
+
+describe("charge raisonnable (connexions parallèles réelles)", () => {
+  it("6 envois planifiés en parallèle sur 60 emails : chaque email réservé une seule fois, aucun oublié", async () => {
+    await db.query("update public.notifications set status = 'skipped' where status = 'pending'");
+    await db.query(
+      "insert into public.notifications (business_id, kind, recipient, payload, dedupe_key) select $1, 'payment_received_pro', 'pro@sept.fr', jsonb_build_object('amount_cents', 1000 + g), 'charge|' || g from generate_series(1, 60) g",
+      [bizA],
+    );
+    const clients = await Promise.all(Array.from({ length: 6 }, () => connect()));
+    try {
+      const claim = (c: Client) => {
+        const s = signedJobOp("claim", { limit: 20 }, secret);
+        return as(c, null, async () => (await c.query("select public.server_job_op($1, $2, $3, $4) as r", [s.p_op, s.p_payload, s.p_ts, s.p_signature])).rows[0].r.items as { id: string }[], { commit: true });
+      };
+      const rounds = await Promise.all(clients.map(claim));
+      const again = await Promise.all(clients.map(claim));
+      const ids = [...rounds, ...again].flat().map((i) => i.id);
+      expect(ids).toHaveLength(60);
+      expect(new Set(ids).size).toBe(60);
+    } finally {
+      await Promise.all(clients.map((c) => c.end()));
+    }
+  });
+
+  it("10 créations simultanées sur le même créneau : une seule réussit, aucune erreur inattendue", async () => {
+    const slot = hoursFromNow(24 * 9);
+    const clients = await Promise.all(Array.from({ length: 10 }, () => connect()));
+    try {
+      const payload = JSON.stringify({ business_id: bizA, customer_id: custA, place: "salon", starts_at: slot.toISOString(), duration_minutes: 60, items: [{ service_id: svc, service_name: "Soin", duration_minutes: 60, catalog_price_cents: 5000, unit_price_cents: 5000, price_ht_cents: 5000 }] });
+      const results = await Promise.allSettled(clients.map((c) => as(c, ownerA, () => c.query("select public.create_appointment($1)", [payload]), { commit: true })));
+      expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+      for (const r of results.filter((x) => x.status === "rejected") as PromiseRejectedResult[]) expect(String(r.reason)).toMatch(/MOKA_SLOT_TAKEN|appointments_no_overlap/);
+    } finally {
+      await Promise.all(clients.map((c) => c.end()));
+    }
+  });
+});
